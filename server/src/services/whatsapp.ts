@@ -35,6 +35,7 @@ import type {
   WAProto,
 } from 'baileys'
 import { RateLimitedError } from '../common/errors/rate-limited-error.ts'
+import { config } from '../config.ts'
 import { publishAppInvalidation } from '../lib/app-events.ts'
 import axios from '../lib/axios-instance.ts'
 import { publishChatChange } from '../lib/chat-events.ts'
@@ -241,8 +242,8 @@ class WhatsappService {
       throw new BadRequestError('Informe um nome para ativar a assinatura')
     const storedSession = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`session-quota:${userId}`}, 0))`
-      if ((await tx.waSession.count({ where: { userId } })) >= 20)
-        throw new RateLimitedError('Maximum 20 sessions per user')
+      if ((await tx.waSession.count({ where: { userId } })) >= config.sessionQuotaPerUser)
+        throw new RateLimitedError(`Maximum ${config.sessionQuotaPerUser} sessions per user`)
       return tx.waSession.create({
         data: {
           id,
