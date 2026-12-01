@@ -96,6 +96,14 @@ A limpeza roda a cada hora com `Bun.cron`, na virada da hora; o prazo é calcula
 
 A retenção de mensagens remove também miniaturas e as mídias correspondentes pelo fluxo de limpeza existente. `off` não impede exclusões manuais, limpeza no logout/exclusão de sessão ou retentativas de remoção de arquivos. A reconciliação de mídias órfãs continua ativa, preservando arquivos de mensagens existentes, e a atualização da foto da própria sessão continua horária. Fotos de contatos são consultadas somente sob demanda, com cache de uma hora; não exigem variável de ambiente.
 
+### Sessões por usuário
+
+```env
+SESSION_QUOTA_PER_USER=20
+```
+
+Máximo de sessões WhatsApp que um usuário pode criar, inclusive administradores. Inteiro positivo; padrão 20. Integrações que criam uma sessão por cliente com a mesma chave global precisam de um valor maior. Valores vazios, zero, negativos ou fracionários impedem a inicialização. Alterações exigem reinício/redeploy.
+
 ### Origens HTTP, MCP e Socket.IO
 
 Em produção, CORS e Engine.IO permitem somente a origem de `APP_URL`. Host/Origin do adapter oficial MCP usam o hostname dessa URL, preservando sua proteção contra DNS rebinding. Clientes MCP sem `Origin` continuam sujeitos à autenticação e à validação de Host. Clientes MCP de navegador em outra origem não são permitidos por essa configuração integrada.

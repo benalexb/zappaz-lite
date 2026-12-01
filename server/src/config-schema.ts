@@ -142,6 +142,12 @@ export const EnvSchema = z
       )
       .default(25),
     MESSAGE_RETENTION_DAYS: retentionDays(90),
+    SESSION_QUOTA_PER_USER: z
+      .string()
+      .regex(/^[1-9]\d*$/)
+      .transform(Number)
+      .refine(Number.isSafeInteger, 'Must be a positive integer')
+      .default(20),
     WEBHOOK_LOG_RETENTION_DAYS: retentionDays(1),
   })
   .superRefine((env, ctx) => {
@@ -178,6 +184,7 @@ export const EnvSchema = z
       clientSecret: env.CLIENT_SECRET,
       dbUrl: env.DATABASE_URL,
       messageRetentionDays: env.MESSAGE_RETENTION_DAYS,
+      sessionQuotaPerUser: env.SESSION_QUOTA_PER_USER,
       webhookLogRetentionDays: env.WEBHOOK_LOG_RETENTION_DAYS,
       mediaMaxFileSizeMb: env.MEDIA_MAX_FILE_SIZE_MB,
       mediaMaxFileSizeBytes: env.MEDIA_MAX_FILE_SIZE_MB * 1024 * 1024,

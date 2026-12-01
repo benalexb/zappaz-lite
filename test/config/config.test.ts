@@ -17,7 +17,7 @@ test('configuration needs only backend secrets and defaults to local development
   expect(result.code).toBe(0)
   const bytes = 25 * 1024 * 1024
   const base64 = 4 * Math.ceil(bytes / 3)
-  expect(JSON.parse(result.stdout)).toEqual({ isProduction: false, trustProxy: false, appUrl: 'http://localhost:5173', port: 3001, clientSecret: 'fixture-secret', dbUrl: 'postgres://unused/unused', messageRetentionDays: 90, webhookLogRetentionDays: 1, mediaMaxFileSizeMb: 25, mediaMaxFileSizeBytes: bytes, mediaMaxBase64Chars: base64, mediaMultipartBodyBytes: bytes + 1024 * 1024, mediaRequestBodyBytes: base64 + 1024 * 1024, admin: { ADMIN_RESET_PASSWORD: false }, mediaStorage: { enabled: false, driver: 'fs', path: './storage/media', forcePathStyle: false, supportsACL: false } })
+  expect(JSON.parse(result.stdout)).toEqual({ isProduction: false, trustProxy: false, appUrl: 'http://localhost:5173', port: 3001, clientSecret: 'fixture-secret', dbUrl: 'postgres://unused/unused', messageRetentionDays: 90, sessionQuotaPerUser: 20, webhookLogRetentionDays: 1, mediaMaxFileSizeMb: 25, mediaMaxFileSizeBytes: bytes, mediaMaxBase64Chars: base64, mediaMultipartBodyBytes: bytes + 1024 * 1024, mediaRequestBodyBytes: base64 + 1024 * 1024, admin: { ADMIN_RESET_PASSWORD: false }, mediaStorage: { enabled: false, driver: 'fs', path: './storage/media', forcePathStyle: false, supportsACL: false } })
 })
 
 test.each(['CLIENT_SECRET', 'DATABASE_URL'])('rejects missing %s', async (key) => {
