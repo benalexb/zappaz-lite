@@ -223,7 +223,7 @@ const registry: Record<string, RequestDetails> = {
     queryExample: { limit: '50' },
     pagination: 'messages',
     notes:
-      'jid é o JID do grupo (@g.us), codificado na URL. Lê o banco: funciona com WhatsApp desconectado e retorna somente o que a sessão gravou (com ignoreGroups=false; histórico anterior à vinculação exige syncFullHistory). sender identifica o participante. Resposta {status:"success",data:MessageDTO[],page:{hasMore,nextCursor},boundaries:{first,last}}, igual ao histórico de conversas. 404 se a sessão não tiver mensagens desse grupo.',
+      'jid é o JID do grupo (@g.us), codificado na URL. Lê o banco: funciona com WhatsApp desconectado e retorna somente o que a sessão gravou (com ignoreGroups=false; histórico anterior à vinculação exige syncFullHistory; MESSAGE_RETENTION_DAYS remove as antigas). sender identifica o participante. Resposta {status:"success",data:MessageDTO[],page:{hasMore,nextCursor},boundaries:{first,last}}, igual ao histórico de conversas, exceto media.contentPath, que aponta para GET /session/:sessionId/message/:messageId/media/binary, pois a rota de mídia do chat atende só conversas privadas. 404 se a sessão não tiver registro do grupo; 400 para um jid que não seja de grupo.',
   },
   'POST /session/:sessionId/group': {
     body: groups.CreateGroupBodySchema,

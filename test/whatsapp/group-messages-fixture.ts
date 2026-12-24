@@ -12,6 +12,13 @@ const row = {
   senderName: 'Ana', type: 'text', text: 'hello group', hasLink: false, status: null,
   sentAt: date, orderAt: date, editedAt: null, deletedAt: null, rawContent: {}, content: {}, media: null,
 }
+const mediaRow = {
+  id: '00000000-0000-4000-8000-000000000004', sessionId: 'session-a', conversationId,
+  messageId: '00000000-0000-4000-8000-000000000003', kind: 'image', mimeType: 'image/jpeg', fileName: null,
+  size: null, duration: null, width: null, height: null, voice: false, thumbnailBase64: null,
+  thumbnailMimeType: null, thumbnailWidth: null, thumbnailHeight: null, storage: null, key: null,
+  persistedAt: null, storageStatus: 'not_saved', createdAt: date, updatedAt: date, revision: 1,
+}
 const conversations: Record<string, { id: string; isGroup: boolean }> = {
   [`session-a|${group}`]: { id: conversationId, isGroup: true },
   'session-a|5511999@s.whatsapp.net': { id: '00000000-0000-4000-8000-000000000009', isGroup: false },
@@ -37,7 +44,10 @@ const prisma = {
   waMessage: {
     findMany: async (query: Prisma.WaMessageFindManyArgs) => {
       queries.push(query)
-      return [row, { ...row, id: '00000000-0000-4000-8000-000000000003' }]
+      return [
+        row,
+        { ...row, id: '00000000-0000-4000-8000-000000000003', messageId: 'WA 456', type: 'image', media: mediaRow },
+      ]
     },
   },
 }
@@ -67,6 +77,12 @@ assert.deepEqual(queries.at(-1), {
   where: { sessionId: 'session-a', conversationId },
   orderBy: [{ orderAt: 'desc' }, { id: 'desc' }], take: 2, include: { media: true },
 })
+// The chat's media route refuses groups, so group media links to the download by WhatsApp message id.
+const withMedia = await listGroupMessages('session-a', group, { limit: 2 })
+const image = withMedia.data.find((message) => message.messageId === 'WA 456')
+assert.equal(image?.media?.id, mediaRow.id)
+assert.equal(image?.media?.contentPath, '/api/v1/session/session-a/message/WA%20456/media/binary')
+assert.equal(withMedia.data.find((message) => message.messageId === 'WA123')?.media, null)
 await listGroupMessages('session-a', group, { limit: 1, before: first.page.nextCursor! })
 assert.ok(queries.at(-1)?.where?.OR)
 await listGroupMessages('session-a', group, { limit: 1, after: first.boundaries.last! })

@@ -119,6 +119,14 @@ export function sendGroupInvite(sessionId: string, jid: string, data: SendGroupI
 }
 
 /**
+ * The chat's media route only serves private conversations, so a group message's media points to the download by
+ * WhatsApp message id, which serves any conversation of the session.
+ */
+function groupMediaPath(sessionId: string, messageId: string) {
+  return `/api/v1/session/${encodeURIComponent(sessionId)}/message/${encodeURIComponent(messageId)}/media/binary`
+}
+
+/**
  * Persisted messages of a group, read from the database: works while WhatsApp is disconnected and only returns what
  * the session stored (it must not ignore groups, and history before linking needs syncFullHistory).
  */
@@ -129,5 +137,16 @@ export async function listGroupMessages(sessionId: string, jid: string, query: M
   })
   if (!conversation?.isGroup) throw new NotFoundError('Group not found')
   const scope = JSON.stringify(['group-messages', sessionId, jid])
-  return listMessagePage({ sessionId, conversationId: conversation.id }, scope, query)
+  const page = await listMessagePage({ sessionId, conversationId: conversation.id }, scope, query)
+  return {
+    ...page,
+    data: page.data.map((message) =>
+      message.media
+        ? {
+            ...message,
+            media: { ...message.media, contentPath: groupMediaPath(sessionId, message.messageId) },
+          }
+        : message,
+    ),
+  }
 }

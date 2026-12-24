@@ -382,7 +382,7 @@ Vídeos também aceitam `gifPlayback`, e áudios aceitam `asVoiceNote`. Os campo
 
 `list_groups` omite o campo `participants` para reduzir o payload. Para consultar os participantes de um grupo específico, chame `get_group_participants` com `{ "groupId": "grupo@g.us" }`.
 
-`list_group_messages` lê as mensagens gravadas de um grupo: `{ "groupId": "grupo@g.us" }`, com `limit` (1–100, padrão 50) e `before` ou `after` opcionais, nunca ambos. Sem cursor, retorna as últimas mensagens em ordem cronológica; para anteriores, envie `before` com `page.nextCursor`. Funciona com WhatsApp desconectado, pois consulta o banco, e retorna o mesmo envelope de `GET /session/:sessionId/group/:jid/messages`.
+`list_group_messages` lê as mensagens gravadas de um grupo: `{ "groupId": "grupo@g.us" }`, com `limit` (1–100, padrão 50) e `before` ou `after` opcionais, nunca ambos. Sem cursor, retorna as últimas mensagens em ordem cronológica; para anteriores, envie `before` com `page.nextCursor`. Funciona com WhatsApp desconectado, pois consulta o banco, e retorna o mesmo envelope de `GET /session/:sessionId/group/:jid/messages`; a mídia de cada mensagem é baixada pelo `media.contentPath` (`GET /session/:sessionId/message/:messageId/media/binary`).
 
 Exemplo de `tools/call`:
 
