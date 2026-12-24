@@ -380,6 +380,13 @@ const endpoints: Endpoint[] = [
     auth: 'session',
     description: 'Atualiza dados do grupo.',
   },
+  {
+    method: 'GET',
+    path: '/api/v1/session/:sessionId/group/:jid/messages',
+    group: 'Grupos',
+    auth: 'session',
+    description: 'Lista as mensagens persistidas de um grupo.',
+  },
   ...[
     'send-invite',
     'add',

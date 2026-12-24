@@ -8,6 +8,7 @@ import {
   createGroupController,
   getInviteCodeController,
   leaveGroupController,
+  listGroupMessagesController,
   listGroupsController,
   revokeInviteCodeController,
   sendInviteController,
@@ -30,6 +31,15 @@ whatsappGroupsRouter.get(
   describeApiRoute('GET', '/api/v1/session/:sessionId/group'),
   ...sessionMiddlewares,
   listGroupsController,
+)
+// Reads stored messages only, so it works while WhatsApp is disconnected.
+whatsappGroupsRouter.get(
+  `${basePath}/:jid/messages`,
+  describeApiRoute('GET', '/api/v1/session/:sessionId/group/:jid/messages'),
+  rateLimiter,
+  requireSession,
+  requireSessionAuth,
+  listGroupMessagesController,
 )
 whatsappGroupsRouter.post(
   basePath,

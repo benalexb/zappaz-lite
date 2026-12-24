@@ -279,12 +279,12 @@ As instruções de Claude, Codex e OpenCode V2 foram revisadas nas fontes oficia
 
 ## Ferramentas
 
-O preset `session` expõe 34 ferramentas de WhatsApp e webhooks. O preset `user` adiciona sete ferramentas de gerenciamento de sessões, totalizando 41; consulte `tools/list` para os schemas de entrada.
+O preset `session` expõe 35 ferramentas de WhatsApp e webhooks. O preset `user` adiciona sete ferramentas de gerenciamento de sessões, totalizando 42; consulte `tools/list` para os schemas de entrada.
 
 | Área | Ferramentas MCP | `user` | `session` |
 | --- | --- | :---: | :---: |
 | Mensagens | `send_text_message`, `send_image_message`, `send_video_message`, `send_audio_message`, `send_document_message`, `send_contact_message`, `send_location_message`, `delete_message`, `edit_message` | Sim | Sim |
-| Grupos | `list_groups`, `get_group_participants`, `create_group`, `update_group`, `add_participants`, `remove_participants`, `promote_participants`, `demote_participants`, `send_group_invite_link`, `update_group_picture` | Sim | Sim |
+| Grupos | `list_groups`, `get_group_participants`, `list_group_messages`, `create_group`, `update_group`, `add_participants`, `remove_participants`, `promote_participants`, `demote_participants`, `send_group_invite_link`, `update_group_picture` | Sim | Sim |
 | Ações WhatsApp | `get_display_picture`, `update_display_picture`, `update_profile_status`, `update_profile_name`, `is_on_whatsapp`, `get_about`, `block_contact`, `unblock_contact` | Sim | Sim |
 | Webhooks de sessão | `get_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook` | Sim | Sim |
 | Logs de webhooks | `get_webhook_logs`, `get_webhook_log`, `retry_webhook_log` | Sim | Sim |
@@ -382,6 +382,8 @@ Vídeos também aceitam `gifPlayback`, e áudios aceitam `asVoiceNote`. Os campo
 
 `list_groups` omite o campo `participants` para reduzir o payload. Para consultar os participantes de um grupo específico, chame `get_group_participants` com `{ "groupId": "grupo@g.us" }`.
 
+`list_group_messages` lê as mensagens gravadas de um grupo: `{ "groupId": "grupo@g.us" }`, com `limit` (1–100, padrão 50) e `before` ou `after` opcionais, nunca ambos. Sem cursor, retorna as últimas mensagens em ordem cronológica; para anteriores, envie `before` com `page.nextCursor`. Funciona com WhatsApp desconectado, pois consulta o banco, e retorna o mesmo envelope de `GET /session/:sessionId/group/:jid/messages`.
+
 Exemplo de `tools/call`:
 
 ```json
@@ -396,7 +398,7 @@ Exemplo de `tools/call`:
 }
 ```
 
-As ferramentas chamam os serviços existentes diretamente. Mensagens/grupos exigem sessão habilitada e conectada; gerenciamento de webhooks funciona mesmo com WhatsApp desconectado. Listagem de ferramentas e negociação não exigem conexão WhatsApp. Resultados são JSON serializado em conteúdo textual MCP. Falhas de domínio são resultados `isError: true`; erros inesperados têm mensagem genérica. Falhas de autenticação ocorrem antes do handler e retornam o contrato HTTP de erro da API.
+As ferramentas chamam os serviços existentes diretamente. Mensagens/grupos exigem sessão habilitada e conectada, exceto `list_group_messages`; gerenciamento de webhooks funciona mesmo com WhatsApp desconectado. Listagem de ferramentas e negociação não exigem conexão WhatsApp. Resultados são JSON serializado em conteúdo textual MCP. Falhas de domínio são resultados `isError: true`; erros inesperados têm mensagem genérica. Falhas de autenticação ocorrem antes do handler e retornam o contrato HTTP de erro da API.
 
 Enviar, apagar, gerenciar sessões e membros e alterar webhooks tem efeito real; configure aprovações no cliente MCP. A anotação de ferramenta não substitui autorização ou confirmação.
 

@@ -218,6 +218,13 @@ const registry: Record<string, RequestDetails> = {
     multipart: true,
     notes: `file é um arquivo binário, não uma string JSON. Não defina Content-Type manualmente: o cliente gera o boundary multipart. voice aceita as strings true/false e só pode ser true para audio. Limite por arquivo: ${config.mediaMaxFileSizeMb} MiB; body multipart: ${config.mediaMaxFileSizeMb + 1} MiB. Resposta 201: {status:"success",data:MessageDTO}.`,
   },
+  'GET /session/:sessionId/group/:jid/messages': {
+    query: chat.MessageQuerySchema,
+    queryExample: { limit: '50' },
+    pagination: 'messages',
+    notes:
+      'jid é o JID do grupo (@g.us), codificado na URL. Lê o banco: funciona com WhatsApp desconectado e retorna somente o que a sessão gravou (com ignoreGroups=false; histórico anterior à vinculação exige syncFullHistory). sender identifica o participante. Resposta {status:"success",data:MessageDTO[],page:{hasMore,nextCursor},boundaries:{first,last}}, igual ao histórico de conversas. 404 se a sessão não tiver mensagens desse grupo.',
+  },
   'POST /session/:sessionId/group': {
     body: groups.CreateGroupBodySchema,
     example: {

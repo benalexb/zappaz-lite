@@ -79,6 +79,16 @@ GET /api/v1/session/minha-sessao/messages/ABC123?jid=5511999999999%40s.whatsapp.
 
 Os dois endpoints exigem autenticação/autorização da sessão, mas não WhatsApp conectado. Reutilizam o [DTO de mensagem existente](chat/messages.md), sem alterar o histórico por conversa ou o GET por `messageRecordId` (UUID interno). No webhook, `message.id` e `message.conversationId`, quando não nulos, permitem acessar diretamente os endpoints atuais; veja [payloads](webhook-payloads.md).
 
+### Mensagens de grupos
+
+`GET /api/v1/session/:sessionId/group/:jid/messages` lista as mensagens persistidas de um grupo (`jid` termina em `@g.us` e vai codificado na URL). Aceita `limit` e `before`/`after` como acima e devolve o mesmo envelope; `sender` identifica o participante que enviou. Os cursores ficam vinculados à sessão e ao grupo.
+
+Como os outros endpoints de leitura, exige autenticação da sessão, mas não WhatsApp conectado. Só existem mensagens de grupos quando a sessão não ignora grupos (`config.ignoreGroups=false`); o histórico anterior à vinculação depende de `syncFullHistory`. Retorna 404 quando a sessão não tem mensagens desse grupo, e 400 para um `jid` que não seja de grupo.
+
+```text
+GET /api/v1/session/minha-sessao/group/120363000000000000%40g.us/messages?limit=50
+```
+
 ## Editar mensagem de texto
 
 `PATCH /api/v1/session/:sessionId/message/:messageId` edita o texto de uma mensagem própria já persistida. `messageId` é o **ID WhatsApp da mensagem original**, não seu UUID interno. Envie `x-api-key: SUA_API_KEY` com uma chave global ou restrita à sessão autorizada; exige sessão habilitada e conectada.
