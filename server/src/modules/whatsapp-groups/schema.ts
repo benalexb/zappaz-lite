@@ -8,6 +8,14 @@ export const GroupParamsSchema = SessionParamsSchema.extend({
   jid: z.string(),
 })
 
+export const GroupMessagesParamsSchema = SessionParamsSchema.extend({
+  jid: z
+    .string()
+    .regex(/^[\d-]+@g\.us$/)
+    .max(128)
+    .describe('JID do grupo (@g.us).'),
+})
+
 export const CreateGroupBodySchema = z.object({
   subject: z.string().describe('Nome do grupo.'),
   description: z.string().optional().describe('Descrição do grupo.'),

@@ -118,6 +118,10 @@ mock.module('@server/modules/whatsapp-groups/service.ts', () => ({
     calls.push(args)
     return { ok: true }
   },
+  listGroupMessages: async (...args: unknown[]) => {
+    calls.push(['group-messages', ...args])
+    return { status: 'success', data: [], page: { hasMore: false, nextCursor: null } }
+  },
 }))
 mock.module('@server/modules/whatsapp-messages/service.ts', () => ({
   sendTextMessage: async (...args: unknown[]) => {
@@ -278,6 +282,7 @@ assert.deepEqual(
     'edit_message',
     'list_groups',
     'get_group_participants',
+    'list_group_messages',
     'create_group',
     'update_group',
     'add_participants',
@@ -414,6 +419,16 @@ connected = false
 const disconnected = await call('list_groups')
 assert.equal(disconnected.isError, true)
 assert.equal(disconnected.content[0].text, 'Session not connected')
+// Group history is read from the database, so it works while WhatsApp is disconnected.
+const groupMessages = await call('list_group_messages', { groupId: 'group@g.us', before: 'cursor' })
+assert.ok(!groupMessages.isError, groupMessages.content[0].text)
+assert.deepEqual(JSON.parse(groupMessages.content[0].text).data, [])
+assert.deepEqual(calls.at(-1), ['group-messages', 'a', 'group@g.us', { limit: 50, before: 'cursor' }])
+const beforeBothCursors = calls.length
+const bothCursors = await call('list_group_messages', { groupId: 'group@g.us', before: 'a', after: 'b' })
+assert.equal(bothCursors.isError, true)
+assert.equal(bothCursors.content[0].text, 'before and after are mutually exclusive')
+assert.equal(calls.length, beforeBothCursors)
 const hooks = await call('get_webhooks')
 assert.deepEqual(JSON.parse(hooks.content[0].text), {
   data: [],

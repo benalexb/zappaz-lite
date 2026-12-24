@@ -8,6 +8,21 @@ export const EmptyToolSchema = z.object({})
 export const GroupToolSchema = z.object({
   groupId: z.string().min(1).describe('Identificador do grupo no WhatsApp.'),
 })
+export const GroupMessagesToolSchema = GroupToolSchema.extend({
+  limit: z.number().int().min(1).max(100).default(50).describe('Mensagens por página (1–100).'),
+  before: z
+    .string()
+    .max(4096)
+    .optional()
+    .describe(
+      'Cursor para mensagens anteriores: page.nextCursor ou boundaries.first da página atual.',
+    ),
+  after: z
+    .string()
+    .max(4096)
+    .optional()
+    .describe('Cursor para mensagens posteriores: boundaries.last. Não combine com before.'),
+})
 export const MessageToolSchema = z.object({
   messageId: z.string().min(1).describe('Identificador da mensagem no WhatsApp.'),
 })

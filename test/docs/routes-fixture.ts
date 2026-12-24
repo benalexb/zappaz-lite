@@ -98,7 +98,7 @@ const controllerNames: Record<string, string> = {
   'whatsapp-actions':
     'blockContactController getAboutController getDisplayPictureController isOnWhatsAppController unblockContactController updateDisplayPictureController updateProfileNameController updateProfileStatusController',
   'whatsapp-groups':
-    'createGroupController getInviteCodeController leaveGroupController listGroupsController revokeInviteCodeController sendInviteController updateGroupController',
+    'createGroupController getInviteCodeController leaveGroupController listGroupMessagesController listGroupsController revokeInviteCodeController sendInviteController updateGroupController',
   'whatsapp-privacy':
     'getPrivacySettingsController updateDefaultDisappearingModeController updateGroupsAddPrivacyController updateLastSeenPrivacyController updateOnlinePrivacyController updateProfilePicturePrivacyController updateReadReceiptsPrivacyController updateStatusPrivacyController',
   contacts:

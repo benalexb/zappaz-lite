@@ -1,8 +1,10 @@
 import type { AppEnv } from '@server/create-app'
 import type { Context } from 'hono'
+import { MessageQuerySchema } from '../conversation-messages/schema.ts'
 
 import {
   CreateGroupBodySchema,
+  GroupMessagesParamsSchema,
   GroupParamsSchema,
   SendGroupInviteBodySchema,
   SessionParamsSchema,
@@ -13,6 +15,7 @@ import {
   createGroup,
   getGroupInviteCode,
   leaveGroup,
+  listGroupMessages,
   listGroups,
   revokeGroupInviteCode,
   sendGroupInvite,
@@ -26,6 +29,12 @@ export async function listGroupsController(c: Context<AppEnv>) {
   const groups = await listGroups(sessionId)
 
   return c.json(groups, 200)
+}
+
+export async function listGroupMessagesController(c: Context<AppEnv>) {
+  const { sessionId, jid } = GroupMessagesParamsSchema.parse(c.req.param())
+  const query = MessageQuerySchema.parse(c.req.query())
+  return c.json(await listGroupMessages(sessionId, jid, query), 200)
 }
 
 export async function createGroupController(c: Context<AppEnv>) {

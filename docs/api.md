@@ -28,6 +28,7 @@ POST /api/v1/session/:sessionId/message/image
 PATCH /api/v1/session/:sessionId/message/:messageId
 GET  /api/v1/session/:sessionId/messages
 GET  /api/v1/session/:sessionId/messages/:messageId
+GET  /api/v1/session/:sessionId/group/:jid/messages
 GET  /api/v1/session/:sessionId/webhook
 POST /api/v1/session/:sessionId/webhook
 POST /mcp
@@ -78,6 +79,16 @@ GET /api/v1/session/minha-sessao/messages/ABC123?jid=5511999999999%40s.whatsapp.
 ```
 
 Os dois endpoints exigem autenticação/autorização da sessão, mas não WhatsApp conectado. Reutilizam o [DTO de mensagem existente](chat/messages.md), sem alterar o histórico por conversa ou o GET por `messageRecordId` (UUID interno). No webhook, `message.id` e `message.conversationId`, quando não nulos, permitem acessar diretamente os endpoints atuais; veja [payloads](webhook-payloads.md).
+
+### Mensagens de grupos
+
+`GET /api/v1/session/:sessionId/group/:jid/messages` lista as mensagens persistidas de um grupo (`jid` termina em `@g.us` e vai codificado na URL). Aceita `limit` e `before`/`after` como acima e devolve o mesmo envelope; `sender` identifica o participante que enviou. Os cursores ficam vinculados à sessão e ao grupo. A rota de mídia do chat (`/conversations/:conversationId/media/:mediaId/content`) atende só conversas privadas, então `media.contentPath` das mensagens de grupo aponta para `GET /api/v1/session/:sessionId/message/:messageId/media/binary`.
+
+Como os outros endpoints de leitura, exige autenticação da sessão, mas não WhatsApp conectado. Só existem mensagens de grupos quando a sessão não ignora grupos (`config.ignoreGroups=false`); o histórico anterior à vinculação depende de `syncFullHistory`, e `MESSAGE_RETENTION_DAYS` remove as mensagens antigas. Retorna 404 quando a sessão não tem registro do grupo, e 400 para um `jid` que não seja de grupo.
+
+```text
+GET /api/v1/session/minha-sessao/group/120363000000000000%40g.us/messages?limit=50
+```
 
 ## Editar mensagem de texto
 

@@ -21,6 +21,7 @@ import { z } from 'zod'
 
 import {
   EmptyToolSchema,
+  GroupMessagesToolSchema,
   GroupPictureSchema,
   GroupToolSchema,
   MessageToolSchema,
@@ -249,6 +250,17 @@ export function createMcpServer(context: McpContext) {
       return group.participants
     },
     { readOnly: true },
+  )
+  tool(
+    'list_group_messages',
+    'Lista as mensagens gravadas do grupo identificado por groupId. Sem cursor, retorna as últimas em ordem cronológica; para anteriores, envie before=page.nextCursor. Lê o banco: funciona com WhatsApp desconectado.',
+    GroupMessagesToolSchema,
+    ({ groupId, ...query }, sessionId) => {
+      if (query.before && query.after)
+        throw new BadRequestError('before and after are mutually exclusive')
+      return groups.listGroupMessages(sessionId, groupId, query)
+    },
+    { connected: false, readOnly: true },
   )
   tool(
     'create_group',

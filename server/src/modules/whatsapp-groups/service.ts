@@ -1,8 +1,11 @@
+import { prisma } from '@db/prisma'
 import { buildInviteLink } from '@lib/utils'
 import { NotFoundError } from '@server/common/errors/not-found-error'
 import { ValidationError } from '@server/common/errors/validation-error'
 import { InvalidJidError, InvalidSessionError, SessionNotFoundError } from '@services/errors'
 import { whatsappService } from '@services/whatsapp'
+import { listMessagePage } from '../conversation-messages/service.ts'
+import type { MessageQuery } from '../conversation-messages/types.ts'
 
 import type {
   CreateGroupInput,
@@ -113,4 +116,37 @@ export function sendGroupInvite(sessionId: string, jid: string, data: SendGroupI
 
     return sentMessage
   })
+}
+
+/**
+ * The chat's media route only serves private conversations, so a group message's media points to the download by
+ * WhatsApp message id, which serves any conversation of the session.
+ */
+function groupMediaPath(sessionId: string, messageId: string) {
+  return `/api/v1/session/${encodeURIComponent(sessionId)}/message/${encodeURIComponent(messageId)}/media/binary`
+}
+
+/**
+ * Persisted messages of a group, read from the database: works while WhatsApp is disconnected and only returns what
+ * the session stored (it must not ignore groups, and history before linking needs syncFullHistory).
+ */
+export async function listGroupMessages(sessionId: string, jid: string, query: MessageQuery) {
+  const conversation = await prisma.waConversation.findUnique({
+    where: { sessionId_jid: { sessionId, jid } },
+    select: { id: true, isGroup: true },
+  })
+  if (!conversation?.isGroup) throw new NotFoundError('Group not found')
+  const scope = JSON.stringify(['group-messages', sessionId, jid])
+  const page = await listMessagePage({ sessionId, conversationId: conversation.id }, scope, query)
+  return {
+    ...page,
+    data: page.data.map((message) =>
+      message.media
+        ? {
+            ...message,
+            media: { ...message.media, contentPath: groupMediaPath(sessionId, message.messageId) },
+          }
+        : message,
+    ),
+  }
 }
